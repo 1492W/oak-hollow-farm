@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Oak Hollow Farm — an investing parable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: #F5EEDC;
+    color: #2B1810;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+  button:disabled { cursor: not-allowed; }
+
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 24px 16px 180px;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(139, 58, 47, 0.04) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(107, 127, 58, 0.04) 0%, transparent 40%),
+      repeating-linear-gradient(0deg, rgba(43,24,16,0.015) 0, rgba(43,24,16,0.015) 1px, transparent 1px, transparent 3px);
+  }
+  .bg {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at top, #EADFC4 0%, #F5EEDC 45%),
+      #F5EEDC;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #5C4433;
+    margin-bottom: 4px;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: clamp(2.2rem, 8vw, 3rem);
+    color: #8B3A2F;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .rule {
+    height: 3px;
+    margin: 10px 0 4px;
+    background: repeating-linear-gradient(90deg, #8B3A2F 0, #8B3A2F 8px, transparent 8px, transparent 14px);
+  }
+  .tag {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 14px;
+    color: #5C4433;
+  }
+
+  .stats {
+    background: #2B1810;
+    color: #F5EEDC;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 20px 0 16px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    box-shadow: 0 4px 0 rgba(43,24,16,0.15), 0 12px 24px -12px rgba(43,24,16,0.3);
+  }
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    font-weight: 500;
+  }
+  .stat-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 1.25rem;
+    line-height: 1.1;
+    margin-top: 2px;
+  }
+  .stat-tiny {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    opacity: 0.6;
+    margin-top: 1px;
+  }
+
+  .event {
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    color: #F5EEDC;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    animation: rise 0.35s ease-out both;
+  }
+  .event-sale { background: linear-gradient(135deg, #C99846, #E0B865); }
+  .event-bad { background: linear-gradient(135deg, #9A3521, #C84B31); }
+  .event-good { background: linear-gradient(135deg, #4F5F28, #6B7F3A); }
+  .event-icon { font-size: 30px; line-height: 1; }
+  .event-kicker {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-bottom: 2px;
+  }
+  .event-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    line-height: 1.2;
+  }
+  .event-desc { font-size: 14px; margin-top: 2px; opacity: 0.95; }
+  .event-urgent { font-size: 12px; margin-top: 8px; font-weight: 700; }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 10px;
+  }
+  .section-head h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+  }
+  .section-head .line {
+    flex: 1;
+    height: 1px;
+    background: #5C4433;
+    opacity: 0.25;
+  }
+  .section { margin-bottom: 16px; }
+
+  .pig-empty {
+    background: #EADFC4;
+    border: 1.5px dashed #5C4433;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    color: #5C4433;
+  }
+  .pig-empty-icon { font-size: 2rem; opacity: 0.5; margin-bottom: 8px; letter-spacing: 6px; }
+  .pig-empty-hint { font-size: 12px; margin-top: 4px; }
+
+  .pig-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pig-card {
+    background: #EADFC4;
+    border: 1.5px solid rgba(43,24,16,0.08);
+    border-radius: 12px;
+    padding: 12px;
+    position: relative;
+    overflow: hidden;
+    animation: rise 0.35s ease-out both;
+  }
+  .pig-card.hungry {
+    background: #F0D9D0;
+    border-color: #C84B31;
+  }
+  .pig-vax {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: #6B7F3A;
+    color: #F5EEDC;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  .pig-passive {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: #C99846;
+    color: #F5EEDC;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  .pig-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    min-height: 52px;
+  }
+  .pig-emoji { line-height: 1; }
+  .pig-size {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+  }
+  .pig-bar {
+    height: 4px;
+    background: rgba(43,24,16,0.1);
+    border-radius: 999px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .pig-bar-fill {
+    height: 100%;
+    transition: width 0.3s ease;
+    border-radius: 999px;
+  }
+  .pig-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .pig-price {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .pig-action {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    color: #F5EEDC;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pig-action.sell-sm { background: #5C4433; }
+  .pig-action.sell-ready { background: #6B7F3A; }
+  .pig-action.vax { background: #C84B31; }
+  .hungry-pig { animation: wiggle 1s ease-in-out infinite; }
+
+  .sell-all {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 16px;
+    background: #6B7F3A;
+    color: #F5EEDC;
+    border-radius: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    box-shadow: 0 3px 0 #4F5F28;
+    transition: transform 0.1s;
+  }
+  .sell-all:active { transform: scale(0.98); }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: #EADFC4;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .tab {
+    flex: 1;
+    padding: 6px 0;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #5C4433;
+    font-weight: 500;
+    transition: background 0.15s;
+  }
+  .tab.active {
+    background: #2B1810;
+    color: #F5EEDC;
+    font-weight: 700;
+  }
+
+  .species-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 4px;
+    background: #F5EEDC;
+    border: 1.5px solid rgba(43,24,16,0.08);
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+  .species-tab {
+    padding: 8px 4px;
+    border-radius: 8px;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .species-tab.active {
+    background: #EADFC4;
+    box-shadow: inset 0 0 0 1.5px #8B3A2F;
+  }
+  .species-emoji { font-size: 1.3rem; line-height: 1; }
+  .species-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #5C4433;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .species-note {
+    font-size: 12px;
+    color: #5C4433;
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    margin-bottom: 10px;
+    line-height: 1.4;
+    padding: 0 4px;
+  }
+
+  .buy-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .buy-pig {
+    background: #fff;
+    border: 1.5px solid rgba(43,24,16,0.1);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.1s;
+  }
+  .buy-pig:active:not(:disabled) { transform: scale(0.97); }
+  .buy-pig:disabled { opacity: 0.5; background: #EADFC4; }
+  .buy-pig.on-sale { border-color: #C84B31; }
+  .sale-tag {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: #C84B31;
+    color: #F5EEDC;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+  }
+  .buy-emoji { margin-bottom: 4px; line-height: 1; }
+  .buy-kicker {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5C4433;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .buy-price {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .buy-old {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #5C4433;
+    text-decoration: line-through;
+  }
+
+  .action-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .action-btn {
+    background: #2B1810;
+    color: #F5EEDC;
+    border-radius: 12px;
+    padding: 12px;
+    font-weight: 700;
+    transition: transform 0.1s;
+  }
+  .action-btn:active:not(:disabled) { transform: scale(0.98); }
+  .action-btn:disabled { background: #EADFC4; color: #5C4433; opacity: 0.6; }
+  .action-btn.danger { background: #C84B31; }
+  .action-btn.full { width: 100%; }
+  .action-main { font-size: 14px; }
+  .action-sub { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+  .feed-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+    color: #5C4433;
+    margin-bottom: 8px;
+  }
+  .feed-header b { color: #2B1810; }
+  .feed-badge {
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .feed-badge.sale { color: #6B7F3A; }
+  .feed-badge.surge { color: #C84B31; }
+  .land-desc {
+    font-size: 14px;
+    color: #5C4433;
+    margin-bottom: 8px;
+  }
+  .land-desc b { color: #2B1810; }
+  .tip {
+    font-size: 12px;
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    color: #5C4433;
+    margin-top: 10px;
+  }
+
+  .log-toggle {
+    width: 100%;
+    padding: 8px 0;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: #5C4433;
+  }
+  .log-toggle-line {
+    flex: 1;
+    height: 1px;
+    background: #5C4433;
+    opacity: 0.3;
+  }
+  .log {
+    background: #EADFC4;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 16px;
+    max-height: 260px;
+    overflow-y: auto;
+    font-size: 13px;
+    animation: rise 0.35s ease-out both;
+  }
+  .log-entry {
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(43,24,16,0.08);
+    color: #5C4433;
+  }
+  .log-entry:last-child { border: 0; }
+  .log-entry.bad { color: #9A3521; }
+  .log-entry.sell { color: #4F5F28; }
+  .log-entry.buy { color: #2B1810; }
+  .log-entry.event { color: #8B3A2F; }
+  .log-entry.passive { color: #B8832E; font-weight: 600; }
+  .log-entry.day {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    color: #2B1810;
+  }
+
+  .reset {
+    text-align: center;
+    margin-top: 24px;
+  }
+  .reset button {
+    font-size: 12px;
+    text-decoration: underline;
+    color: #5C4433;
+  }
+
+  .next-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 16px 16px;
+    background: linear-gradient(to top, #F5EEDC 60%, transparent);
+    z-index: 10;
+  }
+  .next-bar-inner {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .next-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    background: #8B3A2F;
+    color: #F5EEDC;
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: 0.01em;
+    box-shadow: 0 4px 0 #2B1810, 0 10px 20px -8px rgba(43,24,16,0.4);
+    transition: transform 0.1s;
+  }
+  .next-btn:active { transform: scale(0.98); }
+  .next-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    opacity: 0.8;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  .flash {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 16px;
+    border-radius: 999px;
+    color: #F5EEDC;
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: 0 8px 20px -8px rgba(0,0,0,0.4);
+    z-index: 50;
+    animation: flashIn 1.4s ease-out both;
+  }
+  .flash.ok { background: #2B1810; }
+  .flash.bad { background: #C84B31; }
+  .flash.gold { background: #C99846; }
+
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes flashIn {
+    0% { opacity: 0; transform: translate(-50%, -8px); }
+    15%, 85% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, 0); }
+  }
+</style>
+</head>
+<body>
+<div class="bg"><div id="root"></div></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useMemo } = React;
+
+/* ─────────────────────────────────────────────
+   Each species teaches a different lesson:
+   Chicken → high velocity, small margin
+   Pig     → balanced mid-cap
+   Sheep   → passive income (dividends)
+   Cow     → slow growth, big payoff
+───────────────────────────────────────────────*/
+const SPECIES = {
+  chicken: {
+    name: 'Chicken',
+    plural: 'chickens',
+    emoji:     { S: '🐣', M: '🐥', L: '🐔' },
+    emojiSize: { S: 22,   M: 28,   L: 36   },
+    buy:       { S: 15,   M: 35,   L: 60   },
+    sell:      { S: 10,   M: 40,   L: 75   },
+    mAt: 2, lAt: 4,
+    vaccine: 8,
+    passive: null,
+    note: 'Fast and cheap. Small margins — you win with volume.',
+  },
+  pig: {
+    name: 'Pig',
+    plural: 'pigs',
+    emoji:     { S: '🐽', M: '🐷', L: '🐖' },
+    emojiSize: { S: 24,   M: 32,   L: 40   },
+    buy:       { S: 50,   M: 120,  L: 200  },
+    sell:      { S: 35,   M: 130,  L: 280  },
+    mAt: 3, lAt: 6,
+    vaccine: 25,
+    passive: null,
+    note: 'The balanced middle. Steady work, solid return.',
+  },
+  sheep: {
+    name: 'Sheep',
+    plural: 'sheep',
+    emoji:     { S: '🐑', M: '🐑', L: '🐑' },
+    emojiSize: { S: 22,   M: 32,   L: 42   },
+    buy:       { S: 80,   M: 180,  L: 280  },
+    sell:      { S: 60,   M: 200,  L: 380  },
+    mAt: 3, lAt: 6,
+    vaccine: 30,
+    passive: { M: 8, L: 20 }, // wool $ per day when fed
+    note: 'Wool pays daily while you hold — like dividends.',
+  },
+  cow: {
+    name: 'Cow',
+    plural: 'cows',
+    emoji:     { S: '🐄', M: '🐄', L: '🐄' },
+    emojiSize: { S: 26,   M: 38,   L: 50   },
+    buy:       { S: 200,  M: 500,  L: 900  },
+    sell:      { S: 150,  M: 550,  L: 1400 },
+    mAt: 5, lAt: 10,
+    vaccine: 80,
+    passive: null,
+    note: 'Slow to grow, big to sell. Patience pays.',
+  },
+};
+
+const BASE_FOOD = 5;
+const BASE_LAND = 300;
+const START_CASH = 500;
+const START_FOOD = 10;
+const START_CAP = 5;
+
+const sizeOf = (spec, g) => {
+  const s = SPECIES[spec];
+  if (g >= s.lAt) return 'L';
+  if (g >= s.mAt) return 'M';
+  return 'S';
+};
+const emojiOf = (spec, size) => SPECIES[spec].emoji[size];
+const emojiSizeOf = (spec, size) => SPECIES[spec].emojiSize[size];
+
+function App() {
+  const [day, setDay] = useState(1);
+  const [cash, setCash] = useState(START_CASH);
+  const [food, setFood] = useState(START_FOOD);
+  const [capacity, setCapacity] = useState(START_CAP);
+  const [animals, setAnimals] = useState([]);
+  const [nextId, setNextId] = useState(1);
+  const [event, setEvent] = useState(null);
+  const [fluSpecies, setFluSpecies] = useState(null);
+  const [fluDays, setFluDays] = useState(0);
+  const [log, setLog] = useState([{ t: 'Welcome to Oak Hollow Farm. Grow your herd wisely.', tone: 'info' }]);
+  const [tab, setTab] = useState('animals');
+  const [species, setSpecies] = useState('chicken');
+  const [showLog, setShowLog] = useState(false);
+  const [flash, setFlash] = useState(null);
+  const [totalEarned, setTotalEarned] = useState(0);
+
+  const buyPriceOf = (spec, size) => {
+    let p = SPECIES[spec].buy[size];
+    if (event?.type === 'animalSale' && event.target.includes(spec)) p = Math.round(p * 0.6);
+    return p;
+  };
+
+  const sellPriceOf = (spec, growth) => {
+    const size = sizeOf(spec, growth);
+    let p = SPECIES[spec].sell[size];
+    if (event?.type === 'marketBoom') p = Math.round(p * 1.5);
+    if (event?.type === 'speciesBoom' && event.target === spec) p = Math.round(p * (event.mult || 1.8));
+    return p;
+  };
+
+  const foodPrice = useMemo(() => {
+    if (event?.type === 'foodSale') return Math.round(BASE_FOOD * 0.5);
+    if (event?.type === 'drought')   return BASE_FOOD * 2;
+    return BASE_FOOD;
+  }, [event]);
+
+  const passiveMult = event?.type === 'woolSpike' ? 3 : 1;
+
+  const netWorth = useMemo(() => {
+    const herd = animals.reduce((s, a) => s + sellPriceOf(a.species, a.growth), 0);
+    return cash + food * BASE_FOOD + herd;
+  }, [cash, food, animals, event]);
+
+  const pushLog = (t, tone = 'info') =>
+    setLog((prev) => [{ t, tone }, ...prev].slice(0, 50));
+
+  const flashMsg = (msg, tone = 'ok') => {
+    setFlash({ msg, tone, key: Date.now() });
+    setTimeout(() => setFlash(null), 1400);
+  };
+
+  const buyAnimal = (spec, size) => {
+    const price = buyPriceOf(spec, size);
+    if (cash < price) return flashMsg('Not enough cash', 'bad');
+    if (animals.length >= capacity) return flashMsg('No space — buy land', 'bad');
+    const growth = size === 'S' ? 0 : size === 'M' ? SPECIES[spec].mAt : SPECIES[spec].lAt;
+    setAnimals([...animals, { id: nextId, species: spec, growth, vaccinated: false }]);
+    setNextId(nextId + 1);
+    setCash(cash - price);
+    pushLog(`Bought ${size} ${SPECIES[spec].name} for $${price}`, 'buy');
+    flashMsg(`+1 ${SPECIES[spec].name}`);
+  };
+
+  const sellAnimal = (id) => {
+    const a = animals.find((x) => x.id === id);
+    if (!a) return;
+    const price = sellPriceOf(a.species, a.growth);
+    const size = sizeOf(a.species, a.growth);
+    setAnimals(animals.filter((x) => x.id !== id));
+    setCash(cash + price);
+    setTotalEarned(totalEarned + price);
+    pushLog(`Sold ${size} ${SPECIES[a.species].name} for $${price}`, 'sell');
+    flashMsg(`+$${price}`);
+  };
+
+  const sellAllReady = () => {
+    const ready = animals.filter((a) => sizeOf(a.species, a.growth) === 'L');
+    if (ready.length === 0) return flashMsg('No Large animals yet', 'bad');
+    const gain = ready.reduce((s, a) => s + sellPriceOf(a.species, a.growth), 0);
+    setAnimals(animals.filter((a) => sizeOf(a.species, a.growth) !== 'L'));
+    setCash(cash + gain);
+    setTotalEarned(totalEarned + gain);
+    pushLog(`Sold ${ready.length} Large animal(s) for $${gain}`, 'sell');
+    flashMsg(`+$${gain}`, 'gold');
+  };
+
+  const buyFood = (amount) => {
+    const total = amount * foodPrice;
+    if (cash < total) return flashMsg('Not enough cash', 'bad');
+    setFood(food + amount);
+    setCash(cash - total);
+    pushLog(`Bought ${amount} feed for $${total}`, 'buy');
+    flashMsg(`+${amount} feed`);
+  };
+
+  const buyLand = () => {
+    if (cash < BASE_LAND) return flashMsg('Not enough cash', 'bad');
+    setCapacity(capacity + 5);
+    setCash(cash - BASE_LAND);
+    pushLog(`Bought land (+5 capacity) for $${BASE_LAND}`, 'buy');
+    flashMsg('+5 capacity');
+  };
+
+  const vaccinate = (id) => {
+    const a = animals.find((x) => x.id === id);
+    if (!a || a.vaccinated) return;
+    const cost = SPECIES[a.species].vaccine;
+    if (cash < cost) return flashMsg('Not enough cash', 'bad');
+    setAnimals(animals.map((x) => (x.id === id ? { ...x, vaccinated: true } : x)));
+    setCash(cash - cost);
+    pushLog(`Vaccinated ${SPECIES[a.species].name} for $${cost}`, 'buy');
+  };
+
+  const vaccinateAll = () => {
+    if (!fluSpecies) return flashMsg('No outbreak');
+    const needy = animals.filter((a) => a.species === fluSpecies && !a.vaccinated);
+    const total = needy.length * SPECIES[fluSpecies].vaccine;
+    if (needy.length === 0) return flashMsg('All vaccinated');
+    if (cash < total) return flashMsg('Not enough cash', 'bad');
+    setAnimals(animals.map((a) =>
+      a.species === fluSpecies && !a.vaccinated ? { ...a, vaccinated: true } : a
+    ));
+    setCash(cash - total);
+    pushLog(`Vaccinated ${needy.length} ${SPECIES[fluSpecies].plural} for $${total}`, 'buy');
+  };
+
+  const nextDay = () => {
+    let newAnimals = [...animals];
+    const additions = [];
+    let foodUsed = 0;
+    let starving = 0;
+    let passiveEarned = 0;
+
+    // Feed, grow, earn passive
+    newAnimals = newAnimals.map((a) => {
+      if (food - foodUsed > 0) {
+        foodUsed += 1;
+        const s = SPECIES[a.species];
+        if (s.passive) {
+          const size = sizeOf(a.species, a.growth);
+          const pay = (s.passive[size] || 0) * passiveMult;
+          passiveEarned += pay;
+        }
+        return { ...a, growth: a.growth + 1, hungry: false };
+      } else {
+        starving += 1;
+        return { ...a, hungry: true, growth: Math.max(0, a.growth - 1) };
+      }
+    });
+
+    if (passiveEarned > 0) {
+      additions.push({ t: `🧶 Wool income: +$${passiveEarned}`, tone: 'passive' });
+    }
+
+    // Resolve flu
+    let newFluSpec = fluSpecies;
+    let newFluDays = fluDays;
+    if (fluDays > 0) {
+      newFluDays = fluDays - 1;
+      if (newFluDays === 0) {
+        const victims = newAnimals.filter((a) => a.species === fluSpecies && !a.vaccinated);
+        if (victims.length > 0) {
+          additions.push({
+            t: `💀 ${SPECIES[fluSpecies].name} flu killed ${victims.length} unvaccinated`,
+            tone: 'bad',
+          });
+        }
+        newAnimals = newAnimals.filter((a) => !(a.species === fluSpecies && !a.vaccinated))
+          .map((a) => a.species === fluSpecies ? { ...a, vaccinated: false } : a);
+        newFluSpec = null;
+      }
+    }
+
+    if (starving > 0) {
+      additions.push({ t: `⚠️ ${starving} animal(s) went hungry — growth set back`, tone: 'bad' });
+    }
+
+    // Roll event (only if no ongoing flu)
+    const roll = Math.random();
+    let newEvent = null;
+    if (newFluDays === 0) {
+      if      (roll < 0.08) newEvent = { type: 'animalSale', target: ['pig','cow','sheep'], title: 'Livestock Auction', desc: 'Pigs, sheep & cows 40% off.', icon: '🏷️' };
+      else if (roll < 0.14) newEvent = { type: 'animalSale', target: ['chicken'],           title: 'Chicken Coop Sale', desc: 'Chickens 40% off.', icon: '🏷️' };
+      else if (roll < 0.20) newEvent = { type: 'foodSale',                                   title: 'Harvest Surplus',   desc: 'Feed is 50% off.', icon: '🌾' };
+      else if (roll < 0.25) newEvent = { type: 'drought',                                    title: 'Drought',           desc: 'Feed prices doubled.', icon: '☀️' };
+      else if (roll < 0.30) newEvent = { type: 'marketBoom',                                 title: 'Market Boom',       desc: 'All sell prices +50%.', icon: '📈' };
+      else if (roll < 0.34) newEvent = { type: 'speciesBoom', target: 'pig',  mult: 2.0,     title: 'Pork Boom',         desc: 'Pig sell prices doubled.', icon: '🥓' };
+      else if (roll < 0.38) newEvent = { type: 'speciesBoom', target: 'cow',  mult: 1.8,     title: 'Beef Boom',         desc: 'Cow sell prices +80%.', icon: '🥩' };
+      else if (roll < 0.42) newEvent = { type: 'woolSpike',   target: 'sheep',              title: 'Wool Spike',        desc: 'Wool income x3 today.', icon: '🧶' };
+      else if (roll < 0.46) { newFluSpec = 'chicken'; newFluDays = 2; newEvent = { type: 'flu', target: 'chicken', title: 'Avian Flu',      desc: 'Vaccinate chickens in 2 days.', icon: '🤒' }; }
+      else if (roll < 0.50) { newFluSpec = 'pig';     newFluDays = 2; newEvent = { type: 'flu', target: 'pig',     title: 'Swine Flu',      desc: 'Vaccinate pigs in 2 days.',     icon: '🤒' }; }
+      else if (roll < 0.53) { newFluSpec = 'sheep';   newFluDays = 2; newEvent = { type: 'flu', target: 'sheep',   title: 'Scrapie Alert',  desc: 'Vaccinate sheep in 2 days.',    icon: '🤒' }; }
+      else if (roll < 0.56) { newFluSpec = 'cow';     newFluDays = 2; newEvent = { type: 'flu', target: 'cow',     title: 'Mad Cow Alert',  desc: 'Vaccinate cows in 2 days.',     icon: '🤒' }; }
+      else if (roll < 0.62) {
+        newEvent = { type: 'babyBoom', target: 'pig', title: 'Piglet Birth', desc: '2 free piglets arrived!', icon: '👶' };
+        const add = Math.min(2, capacity - newAnimals.length);
+        for (let i = 0; i < add; i++) newAnimals.push({ id: nextId + i, species: 'pig', growth: 0, vaccinated: false });
+        setNextId(nextId + add);
+        if (add < 2) additions.push({ t: `(${2-add} piglet(s) lost — no room)`, tone: 'info' });
+      }
+      else if (roll < 0.68) {
+        newEvent = { type: 'babyBoom', target: 'chicken', title: 'Chick Hatch', desc: '3 free chicks hatched!', icon: '🐣' };
+        const add = Math.min(3, capacity - newAnimals.length);
+        for (let i = 0; i < add; i++) newAnimals.push({ id: nextId + i, species: 'chicken', growth: 0, vaccinated: false });
+        setNextId(nextId + add);
+        if (add < 3) additions.push({ t: `(${3-add} chick(s) lost — no room)`, tone: 'info' });
+      }
+      else if (roll < 0.72) {
+        newEvent = { type: 'babyBoom', target: 'sheep', title: 'Lamb Birth', desc: '2 free lambs arrived!', icon: '🐑' };
+        const add = Math.min(2, capacity - newAnimals.length);
+        for (let i = 0; i < add; i++) newAnimals.push({ id: nextId + i, species: 'sheep', growth: 0, vaccinated: false });
+        setNextId(nextId + add);
+        if (add < 2) additions.push({ t: `(${2-add} lamb(s) lost — no room)`, tone: 'info' });
+      }
+      else if (roll < 0.75) {
+        newEvent = { type: 'babyBoom', target: 'cow', title: 'Calf Born', desc: 'A free calf joined!', icon: '🐄' };
+        if (capacity - newAnimals.length > 0) {
+          newAnimals.push({ id: nextId, species: 'cow', growth: 0, vaccinated: false });
+          setNextId(nextId + 1);
+        } else additions.push({ t: '(Calf lost — no room)', tone: 'info' });
+      }
+      // else: quiet day
+    }
+
+    setEvent(newEvent);
+    if (newEvent) additions.push({ t: `${newEvent.icon} ${newEvent.title}`, tone: 'event' });
+
+    setAnimals(newAnimals);
+    setFood(food - foodUsed);
+    setCash(cash + passiveEarned);
+    setTotalEarned(totalEarned + passiveEarned);
+    setFluSpecies(newFluSpec);
+    setFluDays(newFluDays);
+    setDay(day + 1);
+    setLog((prev) => [{ t: `— Day ${day + 1} —`, tone: 'day' }, ...additions, ...prev].slice(0, 50));
+  };
+
+  const restart = () => {
+    setDay(1); setCash(START_CASH); setFood(START_FOOD); setCapacity(START_CAP);
+    setAnimals([]); setNextId(1); setEvent(null); setFluSpecies(null); setFluDays(0);
+    setTotalEarned(0); setSpecies('chicken');
+    setLog([{ t: 'A fresh start. The barn awaits.', tone: 'info' }]);
+  };
+
+  const eventClass =
+    event?.type === 'flu' || event?.type === 'drought' ? 'event-bad'
+    : event?.type === 'marketBoom' || event?.type === 'speciesBoom' || event?.type === 'woolSpike' || event?.type === 'babyBoom' ? 'event-good'
+    : 'event-sale';
+
+  const speciesKeys = ['chicken', 'pig', 'sheep', 'cow'];
+
+  return (
+    <div className="wrap">
+      <header>
+        <div className="eyebrow">Est. 2026 · Day {day}</div>
+        <h1>Oak Hollow Farm</h1>
+        <div className="rule"></div>
+        <div className="tag">A small farm, and the quiet art of investing.</div>
+      </header>
+
+      <div className="stats">
+        <Stat label="Cash" value={`$${cash}`} color="#C99846" />
+        <Stat label="Net Worth" value={`$${netWorth}`} tiny={`earned $${totalEarned}`} />
+        <Stat label="Farm" value={`${animals.length}/${capacity}`} tiny={`🌾 ${food}`} />
+      </div>
+
+      {event && (
+        <div className={`event ${eventClass}`}>
+          <div className="event-icon">{event.icon}</div>
+          <div style={{flex: 1}}>
+            <div className="event-kicker">Today's Event</div>
+            <div className="event-title">{event.title}</div>
+            <div className="event-desc">{event.desc}</div>
+            {event.type === 'flu' && (
+              <div className="event-urgent">
+                {fluDays} day{fluDays !== 1 ? 's' : ''} to vaccinate · ${SPECIES[event.target].vaccine}/animal
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <Section title="The Herd">
+        {animals.length === 0 ? (
+          <div className="pig-empty">
+            <div className="pig-empty-icon">🐔 🐷 🐑 🐄</div>
+            <div style={{fontFamily: "'Fraunces', serif", fontSize: '1rem'}}>The barn is empty.</div>
+            <div className="pig-empty-hint">Pick an animal below to begin.</div>
+          </div>
+        ) : (
+          <div className="pig-grid">
+            {animals.map((a) => (
+              <AnimalCard
+                key={a.id}
+                animal={a}
+                price={sellPriceOf(a.species, a.growth)}
+                onSell={() => sellAnimal(a.id)}
+                onVax={() => vaccinate(a.id)}
+                fluActive={fluSpecies === a.species && fluDays > 0}
+                passiveMult={passiveMult}
+              />
+            ))}
+          </div>
+        )}
+      </Section>
+
+      {animals.some((a) => sizeOf(a.species, a.growth) === 'L') && (
+        <button className="sell-all" onClick={sellAllReady}>Sell all Large animals →</button>
+      )}
+
+      <Section title="Market">
+        <div className="tabs">
+          {[['animals', 'Animals'], ['food', 'Feed'], ['land', 'Land'], ['flu', 'Health']].map(([k, label]) => (
+            <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>{label}</button>
+          ))}
+        </div>
+
+        {tab === 'animals' && (
+          <div>
+            <div className="species-tabs">
+              {speciesKeys.map((k) => (
+                <button
+                  key={k}
+                  className={`species-tab ${species === k ? 'active' : ''}`}
+                  onClick={() => setSpecies(k)}
+                >
+                  <div className="species-emoji">{SPECIES[k].emoji.L}</div>
+                  <div className="species-label">{SPECIES[k].name}</div>
+                </button>
+              ))}
+            </div>
+            <div className="species-note">"{SPECIES[species].note}"</div>
+            <div className="buy-grid">
+              {['S', 'M', 'L'].map((size) => (
+                <BuyAnimal
+                  key={size}
+                  species={species}
+                  size={size}
+                  price={buyPriceOf(species, size)}
+                  base={SPECIES[species].buy[size]}
+                  cash={cash}
+                  full={animals.length >= capacity}
+                  onBuy={() => buyAnimal(species, size)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab === 'food' && (
+          <div>
+            <div className="feed-header">
+              <span>Feed: <b>${foodPrice}</b>/unit · animals eat 1/day</span>
+              {foodPrice !== BASE_FOOD && (
+                <span className={`feed-badge ${foodPrice < BASE_FOOD ? 'sale' : 'surge'}`}>
+                  {foodPrice < BASE_FOOD ? 'SALE' : 'SURGE'}
+                </span>
+              )}
+            </div>
+            <div className="action-row">
+              {[10, 50, 200].map((amt) => (
+                <button key={amt} className="action-btn" disabled={cash < amt * foodPrice} onClick={() => buyFood(amt)}>
+                  <div className="action-main">{amt} feed</div>
+                  <div className="action-sub">${amt * foodPrice}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab === 'land' && (
+          <div>
+            <div className="land-desc">
+              Expand the farm. Each plot adds <b>+5</b> capacity.
+            </div>
+            <button className="action-btn full" disabled={cash < BASE_LAND} onClick={buyLand}>
+              <div className="action-main">Buy land plot</div>
+              <div className="action-sub">${BASE_LAND} → +5 capacity</div>
+            </button>
+            <div className="tip">Tip: land compounds — more animals per cycle means faster growth.</div>
+          </div>
+        )}
+
+        {tab === 'flu' && (
+          <div>
+            <div className="land-desc">
+              {fluSpecies
+                ? `${SPECIES[fluSpecies].name} outbreak. Vaccinate within ${fluDays} day${fluDays !== 1 ? 's' : ''}.`
+                : 'No outbreaks. Vaccines only matter during flu events.'}
+            </div>
+            <button
+              className="action-btn danger full"
+              disabled={!fluSpecies || animals.filter((a) => a.species === fluSpecies && !a.vaccinated).length === 0}
+              onClick={vaccinateAll}
+            >
+              <div className="action-main">
+                {fluSpecies ? `Vaccinate all ${SPECIES[fluSpecies].plural}` : 'No outbreak'}
+              </div>
+              <div className="action-sub">
+                {fluSpecies
+                  ? `$${animals.filter((a) => a.species === fluSpecies && !a.vaccinated).length * SPECIES[fluSpecies].vaccine}`
+                  : '—'}
+              </div>
+            </button>
+            <div className="tip">Tip: owning multiple species protects you — one flu can't wipe out everything.</div>
+          </div>
+        )}
+      </Section>
+
+      <button className="log-toggle" onClick={() => setShowLog(v => !v)}>
+        <span className="log-toggle-line"></span>
+        <span>{showLog ? 'Hide' : 'Show'} farm log</span>
+        <span className="log-toggle-line"></span>
+      </button>
+
+      {showLog && (
+        <div className="log">
+          {log.map((l, i) => <div key={i} className={`log-entry ${l.tone}`}>{l.t}</div>)}
+        </div>
+      )}
+
+      <div className="reset">
+        <button onClick={() => { if (confirm('Reset the farm?')) restart(); }}>reset farm</button>
+      </div>
+
+      <div className="next-bar">
+        <div className="next-bar-inner">
+          <button className="next-btn" onClick={nextDay}>
+            <div>Advance to Day {day + 1} →</div>
+            <div className="next-sub">{animals.length} animals will eat {Math.min(animals.length, food)} feed</div>
+          </button>
+        </div>
+      </div>
+
+      {flash && <div key={flash.key} className={`flash ${flash.tone}`}>{flash.msg}</div>}
+    </div>
+  );
+}
+
+function Stat({ label, value, color, tiny }) {
+  return (
+    <div>
+      <div className="stat-label">{label}</div>
+      <div className="stat-value" style={{ color: color || '#F5EEDC' }}>{value}</div>
+      {tiny && <div className="stat-tiny">{tiny}</div>}
+    </div>
+  );
+}
+
+function Section({ title, children }) {
+  return (
+    <div className="section">
+      <div className="section-head">
+        <h2>{title}</h2>
+        <div className="line"></div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function AnimalCard({ animal, price, onSell, onVax, fluActive, passiveMult }) {
+  const size = sizeOf(animal.species, animal.growth);
+  const spec = SPECIES[animal.species];
+  const progress =
+    size === 'L' ? 100
+    : size === 'M' ? ((animal.growth - spec.mAt) / (spec.lAt - spec.mAt)) * 100
+    : (animal.growth / spec.mAt) * 100;
+
+  const passivePay = spec.passive?.[size] ? spec.passive[size] * passiveMult : 0;
+
+  return (
+    <div className={`pig-card ${animal.hungry ? 'hungry' : ''}`}>
+      {passivePay > 0 && <div className="pig-passive">+${passivePay}/d</div>}
+      {animal.vaccinated && <div className="pig-vax">✓ vax</div>}
+      <div className="pig-top">
+        <div className={`pig-emoji ${animal.hungry ? 'hungry-pig' : ''}`} style={{ fontSize: emojiSizeOf(animal.species, size) }}>
+          {emojiOf(animal.species, size)}
+        </div>
+        <div className="pig-size" style={{ color: size === 'L' ? '#4F5F28' : '#2B1810' }}>{size}</div>
+      </div>
+      <div className="pig-bar">
+        <div className="pig-bar-fill" style={{ width: `${progress}%`, background: size === 'L' ? '#6B7F3A' : '#C99846' }}></div>
+      </div>
+      <div className="pig-foot">
+        <div className="pig-price">${price}</div>
+        {fluActive && !animal.vaccinated ? (
+          <button className="pig-action vax" onClick={onVax}>vax ${spec.vaccine}</button>
+        ) : (
+          <button className={`pig-action ${size === 'L' ? 'sell-ready' : 'sell-sm'}`} onClick={onSell}>sell</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function BuyAnimal({ species, size, price, base, cash, full, onBuy }) {
+  const disabled = cash < price || full;
+  const onSale = price < base;
+  return (
+    <button className={`buy-pig ${onSale ? 'on-sale' : ''}`} disabled={disabled} onClick={onBuy}>
+      {onSale && <div className="sale-tag">SALE</div>}
+      <div className="buy-emoji" style={{fontSize: Math.min(emojiSizeOf(species, size), 36)}}>
+        {emojiOf(species, size)}
+      </div>
+      <div className="buy-kicker">Size {size}</div>
+      <div className="buy-price">${price}</div>
+      {onSale && <div className="buy-old">${base}</div>}
+    </button>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
